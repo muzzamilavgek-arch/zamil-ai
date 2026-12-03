@@ -1,0 +1,9 @@
+{
+  "name": "zamil-ai",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "ZAMIL AI - AI Image Enhancer, Chat, Voice, Motion, Animate",
+  "scripts": {
+    "dev": "echo 'No build needed'"
+  }
+}
