@@ -1,8 +1,7 @@
 // api/upscale.js - Vercel Serverless Function
-export const maxDuration = 60; // 60 detik timeout
+export const maxDuration = 60;
 
 export default async function handler(req, res) {
-  // Hanya izinkan POST
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -13,119 +12,91 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Tidak ada gambar yang dikirim' });
     }
 
-    // Ambil API Keys dari Environment Variables
     const HF_TOKEN = process.env.HF_TOKEN;
-    const DEEPAI_API_KEY = process.env.DEEPAI_API_KEY;
-
     console.log('🔑 HF_TOKEN ada:', !!HF_TOKEN);
-    console.log('🔑 DEEPAI_API_KEY ada:', !!DEEPAI_API_KEY);
 
     // Ubah Base64 jadi Buffer
     const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, "");
     const imageBuffer = Buffer.from(base64Data, 'base64');
     console.log('📦 Buffer size:', imageBuffer.length, 'bytes');
 
-    let upscaledBuffer = null;
-    let usedService = '';
-
-    // === METODE 1: HUGGING FACE (Lebih simple, no FormData) ===
+    // === PAKAI ENDPOINT LAMA HUGGING FACE (MASIH JALAN!) ===
     if (HF_TOKEN) {
       try {
-        console.log('🚀 Mencoba Hugging Face...');
-        const hfUrl = 'https://router.huggingface.co/hf-inference/models/caidas/swin2SR-classical-sr-x2-64';
+        console.log('🚀 Mencoba Hugging Face (endpoint lama)...');
+        
+        // Endpoint lama yang masih support model komunitas
+        const hfUrl = 'https://api-inference.huggingface.co/models/caidas/swin2SR-classical-sr-x2-64';
         
         const response = await fetch(hfUrl, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${HF_TOKEN}`,
-            'Content-Type': 'application/octet-stream'
+            'Content-Type': 'application/json'
           },
-          body: imageBuffer
+          body: JSON.stringify({
+            inputs: imageBase64,
+            parameters: {
+              wait_for_model: true
+            }
+          })
         });
 
         console.log('📡 HF Response status:', response.status);
 
         if (response.ok) {
-          upscaledBuffer = Buffer.from(await response.arrayBuffer());
-          usedService = 'Hugging Face';
-          console.log('✅ Hugging Face berhasil! Size:', upscaledBuffer.length);
+          const resultBuffer = Buffer.from(await response.arrayBuffer());
+          console.log('✅ Hugging Face berhasil! Size:', resultBuffer.length);
+          
+          const base64Result = resultBuffer.toString('base64');
+          return res.status(200).json({ 
+            success: true, 
+            imageBase64: `data:image/png;base64,${base64Result}`,
+            service: 'Hugging Face'
+          });
         } else {
           const errText = await response.text();
-          console.warn('⚠️ HF gagal:', response.status, errText.substring(0, 200));
+          console.warn('⚠️ HF gagal:', response.status, errText.substring(0, 300));
+          
+          // Kalau model lagi loading, tunggu dan retry
+          if (response.status === 503 && errText.includes('loading')) {
+            console.log('⏳ Model lagi loading, tunggu 20 detik...');
+            await new Promise(resolve => setTimeout(resolve, 20000));
+            
+            // Retry sekali lagi
+            const retryResponse = await fetch(hfUrl, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${HF_TOKEN}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                inputs: imageBase64,
+                parameters: {
+                  wait_for_model: true
+                }
+              })
+            });
+            
+            if (retryResponse.ok) {
+              const resultBuffer = Buffer.from(await retryResponse.arrayBuffer());
+              console.log('✅ Hugging Face berhasil setelah retry! Size:', resultBuffer.length);
+              const base64Result = resultBuffer.toString('base64');
+              return res.status(200).json({ 
+                success: true, 
+                imageBase64: `data:image/png;base64,${base64Result}`,
+                service: 'Hugging Face (retry)'
+              });
+            }
+          }
         }
       } catch (err) {
         console.warn('❌ HF error:', err.message);
       }
     }
 
-    // === METODE 2: DEEPAI (Kalau HF gagal) ===
-    if (!upscaledBuffer && DEEPAI_API_KEY) {
-      try {
-        console.log('🚀 Mencoba DeepAI...');
-        
-        // DeepAI butuh multipart form data
-        // Kita bikin manual boundary
-        const boundary = '----ZamilBoundary' + Date.now();
-        const fileName = 'image.png';
-        
-        const bodyParts = [];
-        
-        // Header untuk file
-        bodyParts.push(Buffer.from(`--${boundary}\r\n`));
-        bodyParts.push(Buffer.from(`Content-Disposition: form-data; name="image"; filename="${fileName}"\r\n`));
-        bodyParts.push(Buffer.from(`Content-Type: image/png\r\n\r\n`));
-        bodyParts.push(imageBuffer);
-        bodyParts.push(Buffer.from(`\r\n--${boundary}--\r\n`));
-        
-        const body = Buffer.concat(bodyParts);
-
-        const response = await fetch('https://api.deepai.org/api/torch-srgan', {
-          method: 'POST',
-          headers: {
-            'api-key': DEEPAI_API_KEY,
-            'Content-Type': `multipart/form-data; boundary=${boundary}`
-          },
-          body: body
-        });
-
-        console.log('📡 DeepAI Response status:', response.status);
-
-        if (response.ok) {
-          const data = await response.json();
-          console.log('📦 DeepAI response:', JSON.stringify(data).substring(0, 200));
-          
-          if (data.output_url) {
-            const imgRes = await fetch(data.output_url);
-            if (imgRes.ok) {
-              upscaledBuffer = Buffer.from(await imgRes.arrayBuffer());
-              usedService = 'DeepAI';
-              console.log('✅ DeepAI berhasil! Size:', upscaledBuffer.length);
-            }
-          }
-        } else {
-          const errText = await response.text();
-          console.warn('⚠️ DeepAI gagal:', response.status, errText.substring(0, 200));
-        }
-      } catch (err) {
-        console.warn('❌ DeepAI error:', err.message);
-      }
-    }
-
-    // === HASIL ===
-    if (!upscaledBuffer) {
-      return res.status(500).json({ 
-        error: 'Semua layanan AI gagal. Cek log Vercel untuk detail.' 
-      });
-    }
-
-    console.log(`🎉 Berhasil pakai ${usedService}!`);
-
-    // Kirim balik sebagai Base64
-    const base64Result = upscaledBuffer.toString('base64');
-    res.status(200).json({ 
-      success: true, 
-      imageBase64: `data:image/png;base64,${base64Result}`,
-      service: usedService
+    return res.status(500).json({ 
+      error: 'Hugging Face gagal. Cek log untuk detail.' 
     });
 
   } catch (error) {
