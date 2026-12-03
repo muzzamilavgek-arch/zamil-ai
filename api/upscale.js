@@ -1,4 +1,4 @@
-// api/upscale.js - Vercel Serverless Function
+// api/upscale.js - Vercel Serverless Function (Replicate Real-ESRGAN)
 export const maxDuration = 60;
 
 export default async function handler(req, res) {
@@ -12,91 +12,102 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Tidak ada gambar yang dikirim' });
     }
 
-    const HF_TOKEN = process.env.HF_TOKEN;
-    console.log('🔑 HF_TOKEN ada:', !!HF_TOKEN);
+    const REPLICATE_API_TOKEN = process.env.REPLICATE_API_TOKEN;
+    console.log('🔑 REPLICATE_API_TOKEN ada:', !!REPLICATE_API_TOKEN);
+
+    if (!REPLICATE_API_TOKEN) {
+      return res.status(500).json({ 
+        error: 'REPLICATE_API_TOKEN belum diset di Environment Variables Vercel' 
+      });
+    }
 
     // Ubah Base64 jadi Buffer
     const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, "");
     const imageBuffer = Buffer.from(base64Data, 'base64');
     console.log('📦 Buffer size:', imageBuffer.length, 'bytes');
 
-    // === PAKAI ENDPOINT LAMA HUGGING FACE (MASIH JALAN!) ===
-    if (HF_TOKEN) {
-      try {
-        console.log('🚀 Mencoba Hugging Face (endpoint lama)...');
-        
-        // Endpoint lama yang masih support model komunitas
-        const hfUrl = 'https://api-inference.huggingface.co/models/caidas/swin2SR-classical-sr-x2-64';
-        
-        const response = await fetch(hfUrl, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${HF_TOKEN}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            inputs: imageBase64,
-            parameters: {
-              wait_for_model: true
-            }
-          })
-        });
+    // Convert ke data URL untuk Replicate
+    const imageDataUrl = `data:image/png;base64,${base64Data}`;
 
-        console.log('📡 HF Response status:', response.status);
-
-        if (response.ok) {
-          const resultBuffer = Buffer.from(await response.arrayBuffer());
-          console.log('✅ Hugging Face berhasil! Size:', resultBuffer.length);
-          
-          const base64Result = resultBuffer.toString('base64');
-          return res.status(200).json({ 
-            success: true, 
-            imageBase64: `data:image/png;base64,${base64Result}`,
-            service: 'Hugging Face'
-          });
-        } else {
-          const errText = await response.text();
-          console.warn('⚠️ HF gagal:', response.status, errText.substring(0, 300));
-          
-          // Kalau model lagi loading, tunggu dan retry
-          if (response.status === 503 && errText.includes('loading')) {
-            console.log('⏳ Model lagi loading, tunggu 20 detik...');
-            await new Promise(resolve => setTimeout(resolve, 20000));
-            
-            // Retry sekali lagi
-            const retryResponse = await fetch(hfUrl, {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${HF_TOKEN}`,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({
-                inputs: imageBase64,
-                parameters: {
-                  wait_for_model: true
-                }
-              })
-            });
-            
-            if (retryResponse.ok) {
-              const resultBuffer = Buffer.from(await retryResponse.arrayBuffer());
-              console.log('✅ Hugging Face berhasil setelah retry! Size:', resultBuffer.length);
-              const base64Result = resultBuffer.toString('base64');
-              return res.status(200).json({ 
-                success: true, 
-                imageBase64: `data:image/png;base64,${base64Result}`,
-                service: 'Hugging Face (retry)'
-              });
-            }
-          }
+    console.log('🚀 Mencoba Replicate Real-ESRGAN...');
+    
+    // Buat prediction
+    const createResponse = await fetch('https://api.replicate.com/v1/predictions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Token ${REPLICATE_API_TOKEN}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        version: '42fed1c4974146d4d2414e2be2c5277c7fcf05fcc3873abcd57f241ffd9d34b0',
+        input: {
+          image: imageDataUrl,
+          scale: 2,
+          face_enhance: false
         }
-      } catch (err) {
-        console.warn('❌ HF error:', err.message);
+      })
+    });
+
+    console.log('📡 Replicate create status:', createResponse.status);
+
+    if (!createResponse.ok) {
+      const errText = await createResponse.text();
+      console.error('❌ Replicate create gagal:', errText);
+      return res.status(500).json({ error: 'Replicate create gagal: ' + errText });
+    }
+
+    const prediction = await createResponse.json();
+    const predictionId = prediction.id;
+    console.log('🆔 Prediction ID:', predictionId);
+
+    // Polling sampai selesai (max 60 detik)
+    let result = null;
+    let attempts = 0;
+    const maxAttempts = 30;
+
+    while (attempts < maxAttempts) {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      attempts++;
+
+      const statusResponse = await fetch(`https://api.replicate.com/v1/predictions/${predictionId}`, {
+        headers: {
+          'Authorization': `Token ${REPLICATE_API_TOKEN}`
+        }
+      });
+
+      if (!statusResponse.ok) {
+        console.warn('⚠️ Status check gagal:', statusResponse.status);
+        continue;
+      }
+
+      const statusData = await statusResponse.json();
+      console.log(`⏳ Attempt ${attempts}/${maxAttempts}: Status = ${statusData.status}`);
+
+      if (statusData.status === 'succeeded') {
+        result = statusData.output;
+        break;
+      } else if (statusData.status === 'failed') {
+        console.error('❌ Prediction failed:', statusData.error);
+        return res.status(500).json({ error: 'Replicate prediction failed: ' + statusData.error });
       }
     }
 
-    return res.status(500).json({ 
-      error: 'Hugging Face gagal. Cek log untuk detail.' 
+    if (!result) {
+      return res.status(500).json({ error: 'Replicate prediction timeout setelah 60 detik' });
+    }
+
+    console.log('✅ Replicate berhasil! Output:', result);
+
+    // Download hasil upscale
+    const imageUrl = Array.isArray(result) ? result[0] : result;
+    const imgResponse = await fetch(imageUrl);
+    const imgBuffer = Buffer.from(await imgResponse.arrayBuffer());
+    
+    const base64Result = imgBuffer.toString('base64');
+    return res.status(200).json({ 
+      success: true, 
+      imageBase64: `data:image/png;base64,${base64Result}`,
+      service: 'Replicate Real-ESRGAN'
     });
 
   } catch (error) {
