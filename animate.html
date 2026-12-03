@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAMIL Animate - Image to Video</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="animate.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">Z</div>
+            <span>ZAMIL AI</span>
+        </div>
+        <ul class="nav-menu">
+            <li><a class="nav-item" href="index.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a></li>
+            <li><a class="nav-item" href="chat.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                ZAMIL Chat
+            </a></li>
+            <li><a class="nav-item" href="motion.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                ZAMIL Motion
+            </a></li>
+            <!-- Active state dipindah ke Animate -->
+            <li><a class="nav-item active" href="animate.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                ZAMIL Animate
+            </a></li>
+            <li><a class="nav-item" href="voice.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                ZAMIL Voice
+            </a></li>
+            <li><a class="nav-item" href="enhance.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                ZAMIL Enhance
+            </a></li>
+        </ul>
+    </aside>
+
+    <!-- ANIMATE WORKSPACE -->
+    <main class="workspace-container">
+        
+        <!-- Left Panel: Settings & Upload -->
+        <div class="workspace-panel settings-panel">
+            <div class="panel-header">
+                <h2>Pengaturan Animasi</h2>
+                <p class="panel-subtitle">Image-to-Video Generator</p>
+            </div>
+
+            <!-- Image Upload Area -->
+            <div class="form-group">
+                <label class="form-label">Upload Gambar Sumber</label>
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    <div class="upload-content" id="uploadContent">
+                        <svg class="upload-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <p class="upload-text">Klik atau drag gambar ke sini</p>
+                        <p class="upload-hint">Mendukung JPG, PNG (Maks 5MB)</p>
+                    </div>
+                    <img id="imagePreview" class="image-preview" style="display: none;">
+                    <button class="btn-remove-image" id="btnRemoveImage" style="display: none;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Optional Prompt -->
+            <div class="form-group">
+                <label class="form-label">Deskripsi Gerakan (Opsional)</label>
+                <textarea class="form-textarea auto-resize" id="promptInput" rows="1" placeholder="Contoh: Kamera zoom in perlahan, daun bergoyang tertiup angin..."></textarea>
+            </div>
+
+            <!-- Motion Intensity -->
+            <div class="form-group">
+                <label class="form-label">Intensitas Gerakan</label>
+                <div class="slider-container">
+                    <input type="range" id="motionIntensity" min="1" max="10" value="5" class="motion-slider">
+                    <div class="slider-labels">
+                        <span>Halus</span>
+                        <span id="intensityValue">5</span>
+                        <span>Dinamis</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Duration -->
+            <div class="form-group">
+                <label class="form-label">Durasi Video</label>
+                <select class="form-select" id="durationSelect">
+                    <option value="4">4 Detik</option>
+                    <option value="6">6 Detik</option>
+                </select>
+            </div>
+
+            <!-- Generate Button -->
+            <button class="btn-generate" id="btnGenerate">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Animate Image
+            </button>
+        </div>
+
+        <!-- Right Panel: Preview & Output -->
+        <div class="workspace-panel preview-panel">
+            <div class="panel-header">
+                <h2>Preview Hasil</h2>
+                <div class="preview-actions">
+                    <button class="btn-icon" title="Download" disabled id="btnDownload">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </button>
+                    <button class="btn-icon" title="Share" disabled id="btnShare">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Video Display Area -->
+            <div class="video-display" id="videoDisplay">
+                
+                <!-- State 1: Empty -->
+                <div class="state-empty" id="stateEmpty">
+                    <div class="empty-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    </div>
+                    <h3>Belum ada animasi</h3>
+                    <p>Upload gambar di sebelah kiri dan klik Animate untuk menghidupkannya.</p>
+                </div>
+
+                <!-- State 2: Loading -->
+                <div class="state-loading" id="stateLoading" style="display: none;">
+                    <div class="loader-ring"></div>
+                    <h3>ZAMIL AI sedang menganimasikan...</h3>
+                    <p class="loading-text" id="loadingText">Menganalisis gambar...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <!-- State 3: Result -->
+                <div class="state-result" id="stateResult" style="display: none;">
+                    <div class="video-placeholder">
+                        <div class="play-button">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        </div>
+                        <p class="video-label">Video Berhasil Dianimasikan! (Simulasi)</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script src="animate.js" defer></script>
+</body>
+</html>

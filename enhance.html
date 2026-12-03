@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAMIL Enhance - AI Upscaler</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="enhance.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo"><div class="logo-icon">Z</div><span>ZAMIL AI</span></div>
+        <ul class="nav-menu">
+            <li><a class="nav-item" href="index.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a></li>
+            <li><a class="nav-item" href="chat.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>ZAMIL Chat</a></li>
+            <li><a class="nav-item" href="motion.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>ZAMIL Motion</a></li>
+            <li><a class="nav-item" href="animate.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>ZAMIL Animate</a></li>
+            <li><a class="nav-item" href="voice.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>ZAMIL Voice</a></li>
+            <li><a class="nav-item active" href="enhance.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>ZAMIL Enhance</a></li>
+        </ul>
+    </aside>
+
+    <!-- ENHANCE WORKSPACE -->
+    <main class="workspace-container">
+        <div class="workspace-panel settings-panel">
+            <div class="panel-header">
+                <h2>Pengaturan Upscaler</h2>
+                <p class="panel-subtitle">AI Image Enhancer</p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Upload Gambar Burik</label>
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    <div class="upload-content" id="uploadContent">
+                        <svg class="upload-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <p class="upload-text">Klik atau drag gambar ke sini</p>
+                        <p class="upload-hint">Mendukung JPG, PNG</p>
+                    </div>
+                    <img id="imagePreview" class="image-preview" style="display: none;">
+                    <button class="btn-remove-image" id="btnRemoveImage" style="display: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Faktor Upscale</label>
+                <div class="ratio-selector">
+                    <button class="ratio-btn active" data-scale="2x">2x <span class="ratio-sub">HD</span></button>
+                    <button class="ratio-btn" data-scale="4x">4x <span class="ratio-sub">4K</span></button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Level Enhance</label>
+                <div class="slider-container">
+                    <input type="range" id="enhanceLevel" min="1" max="5" value="3" class="motion-slider">
+                    <div class="slider-labels"><span>Standard</span><span id="levelValue">3</span><span>Ultra</span></div>
+                </div>
+            </div>
+
+            <button class="btn-generate" id="btnGenerate">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                Upscale Image
+            </button>
+        </div>
+
+        <div class="workspace-panel preview-panel">
+            <div class="panel-header">
+                <h2>Perbandingan Hasil</h2>
+                <div class="preview-actions">
+                    <button class="btn-icon" title="Download" disabled id="btnDownload"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+                </div>
+            </div>
+
+            <div class="compare-display" id="compareDisplay">
+                <div class="state-empty" id="stateEmpty">
+                    <div class="empty-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></div>
+                    <h3>Belum ada perbandingan</h3>
+                    <p>Upload gambar dan klik Upscale untuk melihat hasilnya.</p>
+                </div>
+
+                <div class="state-loading" id="stateLoading" style="display: none;">
+                    <div class="loader-ring"></div>
+                    <h3>ZAMIL AI sedang meningkatkan resolusi...</h3>
+                    <p class="loading-text" id="loadingText">Menganalisis piksel...</p>
+                    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                </div>
+
+                <div class="state-result" id="stateResult" style="display: none;">
+                    <div class="comparison-slider" id="comparisonSlider">
+                        <div class="img-container img-after">
+                            <img src="" id="imgAfter" alt="After">
+                            <span class="label-badge label-after">AFTER (HD)</span>
+                        </div>
+                        <div class="img-container img-before" id="imgBeforeContainer">
+                            <img src="" id="imgBefore" alt="Before">
+                            <span class="label-badge label-before">BEFORE (Original)</span>
+                        </div>
+                        <div class="slider-handle" id="sliderHandle">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="transform: rotate(180deg)"><polyline points="15 18 9 12 15 6"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="enhance.js" defer></script>
+</body>
+</html>

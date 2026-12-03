@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAMIL AI - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">Z</div>
+            <span>ZAMIL AI</span>
+        </div>
+        <ul class="nav-menu">
+            <!-- Tambahkan href="index.html" untuk dashboard -->
+            <li><a class="nav-item active" href="index.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a></li>
+            <!-- Tambahkan href ke halaman masing-masing -->
+            <li><a class="nav-item" href="chat.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                ZAMIL Chat
+            </a></li>
+            <li><a class="nav-item" href="motion.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                ZAMIL Motion
+            </a></li>
+            <li><a class="nav-item" href="animate.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                ZAMIL Animate
+            </a></li>
+            <li><a class="nav-item" href="voice.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                ZAMIL Voice
+            </a></li>
+            <li><a class="nav-item" href="enhance.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                ZAMIL Enhance
+            </a></li>
+        </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="header">
+            <div class="greeting">
+                <h1>Halo, Zamil 👋</h1>
+                <p>Apa yang ingin kamu ciptakan dengan AI hari ini?</p>
+            </div>
+            <div class="user-profile">Z</div>
+        </div>
+
+        <h2 class="section-title">Pilih Workspace</h2>
+        
+        <div class="grid-container">
+            <!-- Card 1: Chat (Tambahkan onclick langsung agar pasti jalan) -->
+            <div class="feature-card" style="--card-accent: #a855f7;" onclick="window.location.href='chat.html'">
+                <div class="card-header">
+                    <div class="card-icon" style="color: #a855f7;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <div class="card-title">ZAMIL Chat</div>
+                </div>
+                <p class="card-desc">Asisten multimodal cerdas. Chat, analisis gambar, dan bedah dokumen dengan respons teks yang super bersih.</p>
+                <div class="card-action">Buka Workspace <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+            </div>
+
+            <!-- Card 2: Motion -->
+            <div class="feature-card" style="--card-accent: #3b82f6;" onclick="window.location.href='motion.html'">
+                <div class="card-header">
+                    <div class="card-icon" style="color: #3b82f6;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                    </div>
+                    <div class="card-title">ZAMIL Motion</div>
+                </div>
+                <p class="card-desc">Ubah imajinasi menjadi video sinematik. Text-to-Video dengan Prompt Enhancer otomatis.</p>
+                <div class="card-action">Buka Workspace <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+            </div>
+
+            <!-- Card 3: Animate -->
+            <div class="feature-card" style="--card-accent: #06b6d4;" onclick="window.location.href='animate.html'">
+                <div class="card-header">
+                    <div class="card-icon" style="color: #06b6d4;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    </div>
+                    <div class="card-title">ZAMIL Animate</div>
+                </div>
+                <p class="card-desc">Hidupkan gambar diam menjadi video bergerak. Image-to-Video dengan kontrol intensitas gerakan.</p>
+                <div class="card-action">Buka Workspace <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+            </div>
+
+            <!-- Card 4: Voice -->
+            <div class="feature-card" style="--card-accent: #10b981;" onclick="window.location.href='voice.html'">
+                <div class="card-header">
+                    <div class="card-icon" style="color: #10b981;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                    </div>
+                    <div class="card-title">ZAMIL Voice</div>
+                </div>
+                <p class="card-desc">Text-to-Speech ultra-realistis. Ubah teks menjadi suara natural dengan berbagai emosi dan bahasa.</p>
+                <div class="card-action">Buka Workspace <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+            </div>
+
+            <!-- Card 5: Enhance -->
+            <div class="feature-card" style="--card-accent: #f59e0b;" onclick="window.location.href='enhance.html'">
+                <div class="card-header">
+                    <div class="card-icon" style="color: #f59e0b;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                    </div>
+                    <div class="card-title">ZAMIL Enhance</div>
+                </div>
+                <p class="card-desc">AI Upscaler profesional. Perjelas gambar burik menjadi HD/4K dengan perbandingan Before/After.</p>
+                <div class="card-action">Buka Workspace <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
