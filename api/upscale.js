@@ -29,17 +29,16 @@ export default async function handler(req, res) {
     // Convert ke data URL untuk Replicate
     const imageDataUrl = `data:image/png;base64,${base64Data}`;
 
-    console.log('🚀 Mencoba Replicate Real-ESRGAN...');
+    console.log('🚀 Mencoba Replicate Real-ESRGAN (model name)...');
     
-    // Buat prediction
-    const createResponse = await fetch('https://api.replicate.com/v1/predictions', {
+    // PAKAI MODEL NAME, BUKAN VERSION ID (lebih reliable!)
+    const createResponse = await fetch('https://api.replicate.com/v1/models/nightmareai/real-esrgan/predictions', {
       method: 'POST',
       headers: {
         'Authorization': `Token ${REPLICATE_API_TOKEN}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        version: '42fed1c4974146d4d2414e2be2c5277c7fcf05fcc3873abcd57f241ffd9d34b0',
         input: {
           image: imageDataUrl,
           scale: 2,
